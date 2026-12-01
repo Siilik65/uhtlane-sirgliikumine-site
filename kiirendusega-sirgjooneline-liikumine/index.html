@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#dce4ef">
+<meta name="description" content="Harjuta kiirendusega sirgjoonelise liikumise võrrandit ning uuri koordinaadi- ja kiirusgraafikuid.">
+<title>Kiirendusega sirgjooneline liikumine</title>
+<style>
+:root{color-scheme:light;--ink:#152238;--muted:#617089;--line:#cbd6e4;--paper:#fff;--wash:#dce4ef;--blue:#2563eb;--blue-dark:#1746b5;--green:#147a57;--red:#bc3f4b;--amber:#a96114;--shadow:0 18px 50px rgba(23,39,67,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 92% 0%,rgba(132,174,224,.28),transparent 34rem),var(--wash);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}
+.page{width:min(1240px,calc(100% - 32px));margin:auto;padding:36px 0 60px}
+.hero{margin-bottom:22px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#36537c;font-size:.83rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}.eyebrow:before{content:"";width:9px;height:9px;border-radius:50%;background:#48a989;box-shadow:0 0 0 4px #dff4eb}
+h1{margin:9px 0 7px;font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.045em;line-height:1.08}.intro{max-width:800px;margin:0;color:var(--muted);font-size:1.05rem}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.reference{padding:18px 22px;margin-bottom:20px}.reference summary{cursor:pointer;color:#36537c;font-weight:750}.reference p{color:var(--muted);margin:8px 0}.worksheet{display:block;width:min(100%,1000px);height:auto;margin:12px auto 0;border:1px solid #e1e7ef;border-radius:8px}
+.exercise{overflow:hidden}.exercise-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px 16px}.exercise-title{margin:0;font-size:1.3rem}.task-count{color:#38537c;font-size:.9rem;font-weight:800;white-space:nowrap}.progress{height:7px;width:110px;margin-top:6px;background:#e9eef6;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:#4cae8b;transition:width .2s}
+.main-grid{display:block;padding:0 22px 22px}
+.data-panel,.answer-panel{min-width:0;border:1px solid #e2eaf5;border-radius:15px;background:#fbfcfe;padding:17px}
+.data-panel h2,.answer-panel h2{margin:0 0 10px;font-size:1.08rem}
+.task-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.task-button{width:100%;text-align:left;padding:11px 12px;border:1px solid #dfe7f0;border-radius:11px;background:#fff;color:#35435b;cursor:pointer;line-height:1.45}.task-button:hover{border-color:#a9bee6;background:#f7faff}.task-button[aria-current=true]{border-color:#8eace8;background:#edf3ff;box-shadow:inset 3px 0 #3974e8}.task-button strong{color:#244ca8}.task-note{margin:12px 0 0;padding:12px;border-left:3px solid #76c6a7;border-radius:4px 10px 10px 4px;background:#f2faf7;color:#385a4d;font-size:.9rem}
+.answer-panel{background:#fff}.formula-card{padding:14px 15px;border:1px solid #e2eaf5;border-radius:13px;background:#f8faff}.formula-title{margin:0 0 4px;color:#405774;font-weight:750;font-size:.9rem}.formula{font:italic 1.4rem Georgia,"Times New Roman",serif;color:#182b48}.formula sub,.formula sup{font-size:.7em}.formula-note{margin:6px 0 0;color:#65758a;font-size:.88rem}
+.task-kind{margin:0 0 5px;color:#36537c;font-size:.83rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.task-prompt{min-height:78px;margin:12px 0;padding:13px 14px;border:1px solid #e4eaf2;border-radius:12px;background:#fff;color:#304159}
+.equation-scroll{width:100%;overflow:hidden;padding:2px 0 5px}.equation-entry{display:grid;width:100%;min-width:0;align-items:center;gap:clamp(2px,.65vw,8px);padding:clamp(4px,1vw,12px);border:1px solid #e1e8f2;border-left:6px solid #ef476f;border-radius:18px;background:#fbfcfe}.motion-entry{grid-template-columns:minmax(38px,auto) minmax(0,1fr) minmax(0,1fr) min-content minmax(0,1fr) min-content}.velocity-entry{grid-template-columns:minmax(38px,auto) minmax(0,1fr) minmax(0,1fr) min-content}.equation-prefix,.equation-symbol{min-width:0;color:#263850;font:italic clamp(.68rem,3.4vw,1.55rem) Georgia,serif;white-space:nowrap}.coefficient-fields{display:grid;grid-template-columns:clamp(21px,6vw,48px) minmax(0,1fr);align-items:center;gap:clamp(2px,.45vw,6px);width:100%;min-width:0}.coefficient-fields .sign,.coefficient-fields input{width:100%;min-width:0;height:clamp(40px,6vw,66px);padding:2px;border:1.5px solid #cbd6e4;border-radius:clamp(8px,1.4vw,18px);background:#fff;color:var(--ink);font:600 clamp(.55rem,2.7vw,1.08rem) ui-sans-serif,system-ui,sans-serif}.coefficient-fields .sign{cursor:pointer;color:#1948ab;font-weight:800}.coefficient-fields .sign:hover{background:#edf3ff}.coefficient-fields input{text-align:center}.coefficient-fields .sign.mismatch,.coefficient-fields input.mismatch{background:#fff0f0;border-color:#bc3f4b;color:#9b303b}.coefficient-fields input:focus,.coefficient-fields .sign:focus-visible,button:focus-visible{outline:3px solid rgba(37,99,235,.2);outline-offset:2px}.pretty-equation{display:block;margin-top:10px;padding:15px 18px;border:1px solid #dce7f2;border-radius:13px;background:linear-gradient(135deg,#f8fbff,#eff5ff);color:#172b49;font:italic 1.45rem Georgia,"Times New Roman",serif;overflow-wrap:anywhere}.pretty-equation[hidden]{display:none}.equation-heading{margin:12px 0 8px;color:#354c6b;font-size:1.08rem;line-height:1.25;font-weight:750}.equation-heading:first-child{margin-top:0}
+@media(max-width:700px){.equation-entry{gap:2px;padding:4px;border-left-width:4px;border-radius:13px}.motion-entry{grid-template-columns:minmax(34px,auto) minmax(0,1fr) minmax(0,1fr) min-content minmax(0,1fr) min-content}.velocity-entry{grid-template-columns:minmax(34px,auto) minmax(0,1fr) minmax(0,1fr) min-content}.coefficient-fields{grid-template-columns:clamp(18px,6vw,34px) minmax(0,1fr);gap:2px}.coefficient-fields .sign,.coefficient-fields input{height:42px;padding:1px;border-radius:8px;font-size:clamp(.52rem,2.7vw,.9rem)}.equation-prefix,.equation-symbol{font-size:clamp(.62rem,3.4vw,1.15rem)}.pretty-equation{font-size:1.2rem;padding:12px 14px}}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.btn{min-height:42px;padding:8px 14px;border:1px solid transparent;border-radius:10px;cursor:pointer;font-weight:750}.btn-check{background:#eaf1ff;color:#1948ab;border-color:#d7e4ff}.btn-nav{background:#f3f5f8;color:#40516a;border-color:#dfe6ee}.btn-show{background:#f3f5f8;color:#40516a;border-color:#dfe6ee}.btn:disabled{opacity:.55;cursor:not-allowed}.feedback{min-height:25px;margin:10px 0 0;font-weight:750;color:#506078}.feedback.success{color:var(--green)}.feedback.retry{color:var(--amber)}
+.graphs{display:grid;gap:12px;margin-top:15px}.graph-card{min-width:0;padding:11px;border:1px solid #dbe5ef;border-radius:13px;background:linear-gradient(#fff,#fcfdff)}.graph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 2px 4px}.graph-head h3{margin:0;font-size:1rem}.graph-head p{margin:2px 0 0;color:#6a7890;font-size:.81rem}.hover-status{max-width:52%;min-height:23px;color:#38537c;font-size:.83rem;font-weight:750;text-align:right}.plot-scroll{overflow-x:auto;scrollbar-color:#aebed1 transparent;scrollbar-width:thin}.plot{display:block;width:100%;min-width:540px;height:auto;touch-action:pan-x}.grid-line{stroke:#e3ebf2;stroke-width:1}.axis{stroke:#293b52;stroke-width:1.8}.tick{stroke:#64778d;stroke-width:1}.tick-label{fill:#5e6e83;font:12px ui-sans-serif,system-ui,sans-serif}.axis-label{fill:#1e3047;font:italic 700 16px Georgia,serif}.curve{fill:none;stroke:#2563eb;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.velocity-curve{}.region-band{opacity:.055}.region-band.active{opacity:.2}.curve.active{stroke-width:5}.crosshair{stroke:#334155;stroke-dasharray:5 5;stroke-width:1.4;pointer-events:none}.cursor-dot{fill:#fff;stroke:#233750;stroke-width:2;pointer-events:none}.event-dot{fill:#fff;stroke:#d18a12;stroke-width:2.5;cursor:crosshair}.event-dot.active{fill:#ffefc7;stroke:#bd7200;stroke-width:3.5}.event-label{fill:#263850;font:700 11px ui-sans-serif,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}.legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:9px 3px 0;color:#56667d;font-size:.78rem}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:9px;height:9px;border-radius:50%;background:var(--dot)}
+.explain{padding:20px 22px;margin-top:20px}.explain h2{margin:0 0 6px;font-size:1.2rem}.explain p{margin:5px 0;color:#52627a}.concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.concept{padding:11px 12px;border:1px solid #e3eaf2;border-radius:11px;background:#fbfcfe;color:#42536a;font-size:.9rem}.concept strong{display:block;color:#244ca8}
+.simulation{margin-top:20px;padding:20px 22px}.simulation h2{margin:0 0 5px;font-size:1.25rem}.simulation-intro{margin:0 0 14px;color:#586980}.sim-stage-wrap{overflow:hidden;border:1px solid #dce6f1;border-radius:14px;background:linear-gradient(#f8fbff,#fff)}.sim-stage{display:block;width:100%;height:auto;min-height:240px}.sim-sky{fill:#f5f9ff}.sim-ground{fill:#dce4ed}.sim-plane-shadow{stroke:#aab7c7;stroke-width:18;stroke-linecap:round}.sim-plane{stroke:#495b72;stroke-width:8;stroke-linecap:round}.sim-coordinate{stroke:#94a4b8;stroke-width:1.5}.sim-coordinate-label{fill:#52627a;font:14px ui-sans-serif,system-ui,sans-serif}.sim-end-label{fill:#263850;font:700 15px ui-sans-serif,system-ui,sans-serif}.sim-cart-body{fill:#e94b68;stroke:#a82d46;stroke-width:2}.sim-cart-wheel{fill:#253347;stroke:#fff;stroke-width:2}.sim-block{fill:#65758b;stroke:#40516a;stroke-width:2}.sim-block-label{fill:#fff;font:700 12px ui-sans-serif,system-ui,sans-serif}.release-control{cursor:pointer}.release-button{fill:#f04455;stroke:#a82d46;stroke-width:2}.release-control:hover .release-button,.release-control:focus .release-button{fill:#ff6572;stroke:#7e1f32;stroke-width:3}.release-control:focus{outline:none}.spring-line{fill:none;stroke:#d58b18;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.sim-label{fill:#33465e;font:13px ui-sans-serif,system-ui,sans-serif}.sim-control-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.sim-control{padding:12px 14px;border:1px solid #e2eaf4;border-radius:12px;background:#fbfcfe}.sim-control label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px;font-weight:750;color:#334a68}.sim-control output{color:#1948ab;white-space:nowrap;font-variant-numeric:tabular-nums}.sim-control input{display:block;width:100%;accent-color:#2563eb}.sim-control small{display:block;color:#6a7890;font-size:.82rem}.sim-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}.sim-actions .btn{background:#eaf1ff;color:#1948ab;border-color:#d7e4ff}.sim-state{min-height:24px;margin:0;color:#465a75;font-weight:700}.sim-note{margin:8px 0 0;color:#64738a;font-size:.87rem}.sim-graphs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.sim-graph{padding:10px;border:1px solid #dbe5ef;border-radius:13px;background:#fff}.sim-graph h3{margin:0 0 3px;font-size:1rem}.sim-plot{display:block;width:100%;height:auto;touch-action:pan-x}.sim-grid{stroke:#e3ebf2;stroke-width:1}.sim-axis{stroke:#293b52;stroke-width:1.7}.sim-tick-label{fill:#5e6e83;font:11px ui-sans-serif,system-ui,sans-serif}.sim-axis-label{fill:#1e3047;font:italic 700 14px Georgia,serif}.sim-curve{fill:none;stroke:#2563eb;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sim-marker{fill:#e94b68;stroke:#fff;stroke-width:2.5}.sim-event{fill:#fff;stroke:#d18a12;stroke-width:2;cursor:crosshair}.sim-event.active{fill:#ffefc7;stroke:#bd7200;stroke-width:3}.sim-event-label{fill:#263850;font:700 10px ui-sans-serif,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}.sim-crosshair{stroke:#334155;stroke-dasharray:5 5;stroke-width:1.3;pointer-events:none}.sim-graph-status{min-height:22px;color:#38537c;font-size:.83rem;font-weight:700}
+.sim-mode-select{display:flex;align-items:center;gap:7px;margin:0 0 10px}.sim-mode-select>span{margin-right:2px;color:#405774;font-size:.88rem;font-weight:750}.sim-mode-btn{min-height:34px;padding:5px 12px;border:1px solid #d6e0ed;border-radius:9px;background:#fff;color:#40516a;cursor:pointer;font-size:.88rem;font-weight:750}.sim-mode-btn[aria-pressed="true"]{border-color:#9bb8f2;background:#edf3ff;color:#1948ab;box-shadow:inset 0 0 0 1px #dce8ff}.sim-mode-btn:focus-visible{outline:3px solid rgba(37,99,235,.2);outline-offset:2px}.sim-collision{stroke:#d18a12;stroke-width:2;stroke-dasharray:3 2}.sim-ground-equation{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:5px 14px;min-height:54px;padding:8px 14px;border-top:1px solid #c3ceda;background:#dce4ed;color:#263850;text-align:center}.sim-ground-equation strong{font-size:.82rem}.sim-ground-equation output{font:italic 1.2rem Georgia,"Times New Roman",serif}.sim-equation-note{flex-basis:100%;margin:0;color:#52627a;font-size:.75rem}
+@media(max-width:900px){.main-grid{padding:0 14px 16px}.answer-panel{padding:13px}}
+@media(max-width:700px){.page{width:min(100% - 20px,620px);padding-top:24px}.main-grid{padding:0 12px 14px}.graph-head{display:block}.hover-status{max-width:none;text-align:left}.concepts{grid-template-columns:1fr}.exercise-top{padding:18px 15px 13px}.reference{padding:15px}}
+@media(max-width:760px){.sim-control-grid{grid-template-columns:1fr;gap:8px}.sim-control{padding:10px 12px}.sim-graphs{grid-template-columns:1fr}.simulation{padding:16px 14px}.sim-stage{min-height:200px}}
+@media(min-width:761px){
+ .page{width:min(1480px,calc(100% - 36px));padding:20px 0 34px}
+ .hero{margin-bottom:14px}.eyebrow{font-size:.76rem}h1{margin:5px 0;font-size:clamp(1.75rem,3.2vw,2.45rem)}.intro{font-size:.94rem;line-height:1.4}
+ .panel{border-radius:16px;box-shadow:0 10px 28px rgba(23,39,67,.09)}
+ .exercise-top{padding:14px 18px 10px}.exercise-title{font-size:1.16rem}.main-grid{padding:0 16px 16px}.answer-panel{padding:12px}
+ .task-prompt{min-height:54px;margin:8px 0;padding:9px 11px;font-size:.94rem;line-height:1.4}.equation-heading{margin:9px 0 6px;font-size:1rem}
+ .equation-entry{padding:7px 9px}.coefficient-fields .sign,.coefficient-fields input{height:clamp(42px,4vw,54px)}.equation-prefix,.equation-symbol{font-size:1.24rem}.pretty-equation{margin-top:7px;padding:10px 13px;font-size:1.24rem}
+ .actions{gap:7px;margin-top:8px}.btn{min-height:36px;padding:5px 11px;font-size:.9rem}.feedback{min-height:20px;margin:6px 0 0;font-size:.92rem}
+ .graphs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}.graph-card{padding:8px}.graph-head{gap:6px}.graph-head h3{font-size:.9rem}.graph-head p,.hover-status{font-size:.74rem;line-height:1.3}.hover-status{min-height:19px}.plot{min-width:0}.legend{gap:5px 8px;margin-top:6px;font-size:.69rem}
+ .simulation{margin-top:14px;padding:14px 18px}.simulation h2{font-size:1.12rem}.simulation-intro{margin-bottom:8px;font-size:.92rem}.sim-stage{height:clamp(230px,24vw,300px);min-height:0}.sim-stage-wrap{border-radius:11px}
+ .sim-control-grid{gap:8px;margin-top:9px}.sim-control{padding:8px 11px}.sim-control label{font-size:.88rem}.sim-control small{font-size:.74rem;line-height:1.3}.sim-actions{gap:8px;margin-top:8px}.sim-state{font-size:.9rem}.sim-note{margin-top:5px;font-size:.78rem}
+ .sim-graphs{gap:8px;margin-top:9px}.sim-graph{padding:8px}.sim-graph h3{font-size:.9rem}.sim-graph-status{min-height:18px;font-size:.74rem}.sim-plot{height:clamp(165px,16vw,205px)}
+ .explain{margin-top:14px;padding:14px 18px}.explain h2{font-size:1.08rem}.explain p{font-size:.9rem}.concepts{gap:7px;margin-top:8px}.concept{padding:8px 10px;font-size:.8rem}
+}
+@media(max-width:760px){.page{padding-bottom:28px}.hero{margin-bottom:14px}h1{font-size:clamp(1.75rem,7vw,2.5rem)}.graphs{grid-template-columns:1fr}.plot{min-width:0}.task-prompt{min-height:0}.simulation{margin-top:14px}.sim-stage{height:220px;min-height:0}.sim-plot{height:190px}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="hero">
+<div class="eyebrow">Füüsika · 10. klass</div>
+<h1>Kiirendusega sirgjooneline liikumine</h1>
+<p class="intro">Koosta andmete ja tekstülesannete põhjal liikumisvõrrand. Jälgi, kuidas sisestatud võrrandist joonistuvad asukoha- ja kiirusgraafikud.</p>
+</header>
+
+
+
+<section class="panel exercise" aria-labelledby="exercise-title">
+<div class="exercise-top">
+<div><h2 class="exercise-title" id="exercise-title">Koosta liikumisvõrrand</h2><div class="progress"><i id="progress-fill"></i></div></div>
+<div class="task-count" id="task-count">Ülesanne 1 / 20</div>
+</div>
+<div class="main-grid">
+<div class="answer-panel">
+<div class="task-kind" id="task-kind"></div>
+<p class="task-prompt" id="task-prompt"></p>
+<h3 class="equation-heading">Liikumisvõrrand</h3>
+<div class="equation-scroll" aria-label="Liikumisvõrrandi mall tühjade arvulahtritega">
+<div class="equation-entry motion-entry">
+<span class="equation-prefix">x(t) =</span>
+<div class="coefficient-fields term-x0"><button class="sign" type="button" data-sign="x0" aria-label="Algkoordinaadi märk; vajuta märgi muutmiseks">+</button><input id="x0" type="text" inputmode="decimal" autocomplete="off" aria-label="Algkoordinaadi arvväärtus"></div>
+<div class="coefficient-fields term-v0"><button class="sign" type="button" data-sign="v0" aria-label="Algkiiruse märk; vajuta märgi muutmiseks">+</button><input id="v0" type="text" inputmode="decimal" autocomplete="off" aria-label="Algkiiruse kordaja"></div>
+<span class="equation-symbol linear-t">t</span>
+<div class="coefficient-fields term-a-coeff"><button class="sign" type="button" data-sign="aCoeff" aria-label="Ruutliikme märk; vajuta märgi muutmiseks">+</button><input id="a-coefficient" type="text" inputmode="decimal" autocomplete="off" aria-label="Ruutliikme kordaja, pool kiirendusest"></div>
+<span class="equation-symbol square-t">t²</span>
+</div>
+</div>
+<output class="pretty-equation" id="pretty-motion" hidden aria-live="polite"></output>
+<h3 class="equation-heading">Kiiruse võrrand</h3>
+<div class="equation-scroll" aria-label="Kiiruse võrrandi mall tühjade arvulahtritega">
+<div class="equation-entry velocity-entry">
+<span class="equation-prefix velocity-prefix">v(t) =</span>
+<div class="coefficient-fields velocity-initial"><button class="sign" type="button" data-sign="velocityV0" aria-label="Algkiiruse märk; vajuta märgi muutmiseks">+</button><input id="velocity-v0" type="text" inputmode="decimal" autocomplete="off" aria-label="Kiiruse võrrandi algväärtus"></div>
+<div class="coefficient-fields velocity-acceleration"><button class="sign" type="button" data-sign="velocityA" aria-label="Kiirenduse märk; vajuta märgi muutmiseks">+</button><input id="velocity-a" type="text" inputmode="decimal" autocomplete="off" aria-label="Kiiruse võrrandi kiirenduse väärtus"></div>
+<span class="equation-symbol velocity-t">t</span>
+</div>
+</div>
+<output class="pretty-equation" id="pretty-velocity" hidden aria-live="polite"></output>
+<div class="actions">
+<button class="btn btn-nav" id="previous-task" type="button">Eelmine ülesanne</button>
+<button class="btn btn-check" id="check-answer" type="button">Kontrolli võrrandeid</button>
+<button class="btn btn-nav" id="next-task" type="button">Järgmine ülesanne</button>
+</div>
+<p class="feedback" id="feedback" aria-live="polite"></p>
+<div class="graphs">
+<section class="graph-card">
+<div class="graph-head"><div><h3>Asukoha koordinaat ajas</h3><p>x(t) meetrites, t sekundites</p></div><div class="hover-status" id="position-status" aria-live="polite"></div></div>
+<div class="plot-scroll"><svg class="plot" id="position-plot" viewBox="0 0 800 300" role="img" aria-label="Asukoha koordinaadi sõltuvus ajast"></svg></div>
+</section>
+<section class="graph-card">
+<div class="graph-head"><div><h3>Kiirus ajas</h3><p>v(t) meetrites sekundis, t sekundites</p></div><div class="hover-status" id="velocity-status" aria-live="polite"></div></div>
+<div class="plot-scroll"><svg class="plot" id="velocity-plot" viewBox="0 0 800 300" role="img" aria-label="Kiiruse sõltuvus ajast"></svg></div>
+<div class="legend" aria-label="Graafikupiirkondade tähendused">
+<span style="--dot:#147a57"><i></i>Kiireneb positiivses suunas</span><span style="--dot:#6d4ab2"><i></i>Kiireneb negatiivses suunas</span>
+<span style="--dot:#c78613"><i></i>Aeglustub positiivses suunas</span><span style="--dot:#bc3f4b"><i></i>Aeglustub negatiivses suunas</span>
+</div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="panel simulation" aria-labelledby="simulation-title">
+<h2 id="simulation-title">Simulatsioon: vanker kaldpinnal</h2>
+<p class="simulation-intro">Sea vankri algkoordinaat, vedru tõuge ja kaldpinna kalle. Vajuta vankrit toetava bloki punast nuppu, et vedru vabastada.</p>
+<div class="sim-mode-select" role="group" aria-label="Simulatsiooni režiim"><span>Vali režiim:</span><button class="sim-mode-btn" id="sim-mode-normal" type="button" data-mode="normal" aria-pressed="true">Tavaline</button><button class="sim-mode-btn" id="sim-mode-bounce" type="button" data-mode="bounce" aria-pressed="false">Põrkega</button></div>
+<div class="sim-stage-wrap">
+<svg class="sim-stage" id="sim-stage" viewBox="0 0 1000 390" role="img" aria-label="Vanker liigub reguleeritaval kaldpinnal">
+<rect class="sim-sky" x="0" y="0" width="1000" height="390"/>
+<path class="sim-ground" d="M0 330H1000V390H0Z"/>
+<line class="sim-plane-shadow" id="sim-plane-shadow"/>
+<line class="sim-plane" id="sim-plane"/>
+<g id="sim-coordinate-ticks"></g>
+<text class="sim-end-label" id="sim-origin-label">O (0 m)</text>
+<text class="sim-end-label" id="sim-top-label">10 m</text>
+<text class="sim-label" id="sim-angle-label"></text>
+<g id="sim-spring" visibility="hidden"><path class="spring-line" id="sim-spring-path"/></g>
+<g id="sim-support"></g>
+<g id="sim-cart" aria-label="Vanker"><rect class="sim-cart-body" x="-34" y="-47" width="68" height="35" rx="5"/><circle class="sim-cart-wheel" cx="-21" cy="-8" r="9"/><circle class="sim-cart-wheel" cx="21" cy="-8" r="9"/></g>
+<text class="sim-label" id="sim-cart-coordinate"></text>
+</svg>
+<div class="sim-ground-equation"><strong>Vankri liikumisvõrrand</strong><output id="sim-motion-equation" aria-live="polite">x(t) = …</output><p class="sim-equation-note" id="sim-equation-note">x meetrites, t sekundites</p></div>
+</div>
+<div class="sim-control-grid" aria-label="Simulatsiooni seaded">
+<div class="sim-control"><label for="sim-x0">Vankri algkoordinaat <output id="sim-x0-value">2,0 m</output></label><input id="sim-x0" type="range" min="1" max="8" step="0.1" value="2" aria-label="Vankri algkoordinaat meetrites"><small>Arvestatakse alati kaldtee vasakust otsast.</small></div>
+<div class="sim-control"><label for="sim-v0">Vankri algkiirus <output id="sim-v0-value">1,0 m/s</output></label><input id="sim-v0" type="range" min="0" max="1" step="0.1" value="1" aria-label="Vankri algkiirus meetrites sekundis"><small id="sim-v0-limit">Suurim algkiirus kohandub vaba kaldpinna järgi.</small></div>
+<div class="sim-control"><label for="sim-a">Kalde suund ja kiirendus <output id="sim-a-value">+1,5 m/s²</output></label><input id="sim-a" type="range" min="-3.4" max="3.4" step="0.1" value="1.5" aria-label="Kalde suund ja raskuskiirenduse komponent kaldpinnal"><small id="sim-angle-value">Kalde nurk: +8,8° · g = 9,8 m/s²</small></div>
+</div>
+<div class="sim-actions"><button class="btn" id="sim-reset" type="button">Lähtesta katse</button><p class="sim-state" id="sim-state" aria-live="polite">Vanker ootab vedru vabastamist.</p></div>
+<p class="sim-note">Ideaalne mudel: hõõrdumine ja õhutakistus puuduvad. Vanker veereb pärast pöördepunkti kaldtee alumise alguspunktini.</p>
+<div class="sim-graphs">
+<section class="sim-graph"><h3>Asukoha koordinaat ajas</h3><div class="sim-graph-status" id="sim-x-status" aria-live="polite">x (m) sõltuvus ajast t (s)</div><svg class="sim-plot" id="sim-x-plot" viewBox="0 0 500 235" role="img" aria-label="Vankri koordinaadi muutumine aja jooksul"></svg></section>
+<section class="sim-graph"><h3>Kiirus ajas</h3><div class="sim-graph-status" id="sim-v-status" aria-live="polite">v (m/s) sõltuvus ajast t (s)</div><svg class="sim-plot" id="sim-v-plot" viewBox="0 0 500 235" role="img" aria-label="Vankri kiiruse muutumine aja jooksul"></svg></section>
+</div>
+</section>
+
+<section class="panel explain">
+<h2>Kuidas liikumisvõrrandist graafikuid lugeda?</h2>
+<p>Kiirendus muudab kiirust iga sekund. Asukoha graafik on parabool; kiiruse graafik on sirge. Mõlemal graafikul liigub kursoriga koos sama ajahetke püstine punktiirjoon.</p>
+<div class="concepts">
+<div class="concept"><strong>Asukoht x(t)</strong>Parabooli algpunkt näitab algkoordinaati. Parabooli tipp on hetk, mil kiirus on null.</div>
+<div class="concept"><strong>Kiirus v(t)</strong>Sirge algpunkt näitab algkiirust. Kiiruse nullkoht näitab peatumise ja liikumissuuna muutumise hetke.</div>
+<div class="concept"><strong>Märgid ja liikumine</strong>Kui kiirus ja kiirendus on samamärgilised, kiirus kasvab. Kui need on erimärgilised, keha aeglustub.</div>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+const tasks=[
+ {kind:'Andmed',prompt:'x₀ = 10 m; v₀ = 15 m/s; a = 1,5 m/s²',x0:10,v0:15,a:1.5},
+ {kind:'Andmed',prompt:'x₀ = 0 m; v₀ = 10 m/s; a = 2 m/s²',x0:0,v0:10,a:2},
+ {kind:'Andmed',prompt:'x₀ = 320 m; v₀ = 0 m/s; a = −6 m/s²',x0:320,v0:0,a:-6},
+ {kind:'Andmed',prompt:'x₀ = −40 m; v₀ = 12 m/s; a = −2 m/s²',x0:-40,v0:12,a:-2},
+ {kind:'Andmed',prompt:'x₀ = 75 m; v₀ = −8 m/s; a = 1,5 m/s²',x0:75,v0:-8,a:1.5},
+ {kind:'Andmed',prompt:'x₀ = −120 m; v₀ = 5 m/s; a = 0,8 m/s²',x0:-120,v0:5,a:0.8},
+ {kind:'Andmed',prompt:'x₀ = 250 m; v₀ = −4 m/s; a = −1 m/s²',x0:250,v0:-4,a:-1},
+ {kind:'Andmed',prompt:'x₀ = 0 m; v₀ = −2,5 m/s; a = 1 m/s²',x0:0,v0:-2.5,a:1},
+ {kind:'Andmed',prompt:'x₀ = 900 m; v₀ = 18 m/s; a = −3 m/s²',x0:900,v0:18,a:-3},
+ {kind:'Andmed',prompt:'x₀ = −300 m; v₀ = −10 m/s; a = −0,5 m/s²',x0:-300,v0:-10,a:-0.5},
+ {kind:'Tekstülesanne',prompt:'Tallinn on koordinaadi alguspunkt ja Pärnu suund on positiivne. Mootorratas asub 60. kilomeetril, alustab paigalseisust ning kiirendab Pärnu poole kiirendusega 2 m/s².',x0:60000,v0:0,a:2},
+ {kind:'Tekstülesanne',prompt:'Tallinn on koordinaadi alguspunkt ja Pärnu suund on positiivne. Auto asub 125. kilomeetril, liigub Pärnu poole kiirusega 90 km/h ning pidurdab kiirendusega 1 m/s².',x0:125000,v0:25,a:-1},
+ {kind:'Tekstülesanne',prompt:'Tallinna piir on koordinaadi alguspunkt ja Pärnu suund on positiivne. Rong liigub Pärnu poole kiirusega 40 km/h ning kiirendab 2 m/s².',x0:0,v0:40/3.6,a:2},
+ {kind:'Tekstülesanne',prompt:'Koordinaadi alguspunkt O asub teel ning ida suund on positiivne. Käru on punktis x = 200 m, liigub läände kiirusega 8 m/s ning selle kiirus väheneb 2 m/s võrra sekundis.',x0:200,v0:-8,a:2},
+ {kind:'Tekstülesanne',prompt:'Koordinaadi alguspunkt O asub teel ning põhja suund on positiivne. Jalgrattur on punktis x = −50 m, liigub lõunasse kiirusega 4 m/s ning kiirendab lõuna suunas 0,5 m/s².',x0:-50,v0:-4,a:-0.5},
+ {kind:'Tekstülesanne',prompt:'Tee alguspunkt on O ja edasisõidu suund on positiivne. Auto asub punktis x = 150 m, liigub kiirusega 12 m/s ning pidurdab kiirendusega 1,5 m/s².',x0:150,v0:12,a:-1.5},
+ {kind:'Tekstülesanne',prompt:'Koordinaadi alguspunkt O asub sirgel teel ning ida suund on positiivne. Auto on punktis x = −100 m, liigub itta kiirusega 20 km/h ning kiirendab itta 1 m/s².',x0:-100,v0:20/3.6,a:1},
+ {kind:'Tekstülesanne',prompt:'Koordinaadi alguspunkt O asub sirgel teel ning ida suund on positiivne. Sõiduk on punktis x = 800 m ja liigub läände kiirusega 3 m/s. Selle kiirendus on suunatud itta ja selle suurus on 0,75 m/s².',x0:800,v0:-3,a:0.75},
+ {kind:'Tekstülesanne',prompt:'Sond alustab liikumist koordinaadi alguspunktist O paigalseisust ning kiirendab positiivses suunas kiirendusega 9,8 m/s².',x0:0,v0:0,a:9.8},
+ {kind:'Tekstülesanne',prompt:'Koordinaadi alguspunkt O asub raudteel ja edasisõidu suund on positiivne. Rong on punktis x = 1200 m, liigub kiirusega 54 km/h ning aeglustub kiirendusega 0,8 m/s².',x0:1200,v0:15,a:-0.8}
+];
+const NS='http://www.w3.org/2000/svg';
+const inputs={x0:document.getElementById('x0'),v0:document.getElementById('v0'),aCoeff:document.getElementById('a-coefficient')};
+const velocityInputs={v0:document.getElementById('velocity-v0'),a:document.getElementById('velocity-a')};
+const signs={x0:1,v0:1,aCoeff:1,velocityV0:1,velocityA:1};
+const prettyMotion=document.getElementById('pretty-motion');
+const prettyVelocity=document.getElementById('pretty-velocity');
+const prompt=document.getElementById('task-prompt');
+const count=document.getElementById('task-count');
+const progress=document.getElementById('progress-fill');
+const feedback=document.getElementById('feedback');
+const positionPlot=document.getElementById('position-plot');
+const velocityPlot=document.getElementById('velocity-plot');
+let current=0, cursorTime=null, hoveredSpecial=null, currentEquationSource='motion';
+const charts=[];
+function fmt(n,d){if(!Number.isFinite(n))return '—';let x=Number(n.toFixed(d===undefined?2:d));return String(x).replace('.',',').replace('-','−');}
+function number(input){let raw=input.value.trim().replace(/\s/g,'').replace(',','.');if(raw==='')return null;let n=Number(raw);return Number.isFinite(n)&&n>=0?n:null;}
+function values(){
+ let x=number(inputs.x0),v=number(inputs.v0),halfA=number(inputs.aCoeff);
+ return x===null||v===null||halfA===null?null:{x0:x*signs.x0,v0:v*signs.v0,a:halfA*signs.aCoeff*2};
+}
+function velocityValues(){
+ let v=number(velocityInputs.v0),a=number(velocityInputs.a);
+ return v===null||a===null?null:{v0:v*signs.velocityV0,a:a*signs.velocityA};
+}
+function prettyTerm(value,suffix){
+ let magnitude=Math.abs(value),coefficient=(suffix&&Math.abs(magnitude-1)<1e-10)?'':fmt(magnitude);
+ return (value<0?'−':'')+coefficient+suffix;
+}
+function prettyEquationText(prefix,terms){
+ if(!terms.length)return prefix+' = 0';
+ let result=prefix+' = '+(terms[0].value<0?'−':'')+terms[0].text.replace(/^−/,'');
+ for(let i=1;i<terms.length;i++)result+=' '+(terms[i].value<0?'−':'+')+' '+terms[i].text.replace(/^−/,'');
+ return result;
+}
+function prettyMotionEquation(q){
+ let terms=[];
+ if(Math.abs(q.x0)>1e-10)terms.push({value:q.x0,text:fmt(Math.abs(q.x0))});
+ if(Math.abs(q.v0)>1e-10)terms.push({value:q.v0,text:prettyTerm(q.v0,'t')});
+ let halfA=q.a/2;
+ if(Math.abs(halfA)>1e-10)terms.push({value:halfA,text:prettyTerm(halfA,'t²')});
+ return prettyEquationText('x(t)',terms);
+}
+function prettyVelocityEquation(q){
+ let terms=[];
+ if(Math.abs(q.v0)>1e-10)terms.push({value:q.v0,text:fmt(Math.abs(q.v0))});
+ if(Math.abs(q.a)>1e-10)terms.push({value:q.a,text:prettyTerm(q.a,'t')});
+ return prettyEquationText('v(t)',terms);
+}
+function updateConsistency(source){
+ document.querySelectorAll('.coefficient-fields .mismatch').forEach(function(el){el.classList.remove('mismatch');});
+ let motionV=number(inputs.v0),motionHalfA=number(inputs.aCoeff);
+ let velocityV=number(velocityInputs.v0),velocityA=number(velocityInputs.a);
+ let mismatch=false,accelerationMismatch=false;
+ function compare(motionMagnitude,motionSign,velocityMagnitude,velocitySign,motionInput,velocityInput,motionSignKey,velocitySignKey,scale){
+  if(motionMagnitude===null||velocityMagnitude===null)return false;
+  let left=motionMagnitude*scale,right=velocityMagnitude,localMismatch=false;
+  if(Math.abs(left-right)>1e-6){motionInput.classList.add('mismatch');velocityInput.classList.add('mismatch');localMismatch=true;}
+  if(left>1e-8&&right>1e-8&&motionSign!==velocitySign){
+   document.querySelector('[data-sign="'+motionSignKey+'"]').classList.add('mismatch');
+   document.querySelector('[data-sign="'+velocitySignKey+'"]').classList.add('mismatch');
+   localMismatch=true;
+  }
+  mismatch=mismatch||localMismatch;
+  return localMismatch;
+ }
+ compare(motionV,signs.v0,velocityV,signs.velocityV0,inputs.v0,velocityInputs.v0,'v0','velocityV0',1);
+ accelerationMismatch=compare(motionHalfA,signs.aCoeff,velocityA,signs.velocityA,inputs.aCoeff,velocityInputs.a,'aCoeff','velocityA',2);
+ if(mismatch){
+  feedback.replaceChildren();
+  feedback.appendChild(document.createTextNode(source==='velocity'?'Kiiruse võrrandi andmed ei ühti liikumisvõrrandiga.':'Liikumisvõrrandi andmed ei ühti kiiruse võrrandiga.'));
+  if(accelerationMismatch){
+   feedback.appendChild(document.createTextNode(' '));
+   const note=document.createElement('em');
+   note.textContent='Pea meeles: liikumisvõrrandis on kiirendus jagatud kahega, kiirusevõrrandis ei ole.';
+   feedback.appendChild(note);
+  }
+  feedback.className='feedback retry';
+ }else{
+  feedback.textContent='';feedback.className='feedback';
+ }
+ return mismatch;
+}
+function refreshEquation(source){
+ currentEquationSource=source||currentEquationSource;
+ let q=values(),v=velocityValues();
+ if(q){prettyMotion.textContent=prettyMotionEquation(q);prettyMotion.hidden=false;}
+ else{prettyMotion.textContent='';prettyMotion.hidden=true;}
+ if(v){prettyVelocity.textContent=prettyVelocityEquation(v);prettyVelocity.hidden=false;}
+ else{prettyVelocity.textContent='';prettyVelocity.hidden=true;}
+ updateConsistency(source);
+ drawAll(q,v);
+}
+function selectTask(i){
+ current=i;const t=tasks[i];
+ count.textContent='Ülesanne '+(i+1)+' / '+tasks.length;progress.style.width=((i+1)/tasks.length*100)+'%';
+ document.getElementById('previous-task').disabled=i===0;
+ document.getElementById('next-task').disabled=i===tasks.length-1;
+ document.getElementById('task-kind').textContent=t.kind;
+ prompt.textContent=t.prompt;
+ Object.keys(inputs).forEach(function(k){inputs[k].value='';signs[k]=1;document.querySelector('[data-sign="'+k+'"]').textContent='+';});
+ Object.keys(velocityInputs).forEach(function(k){velocityInputs[k].value='';});
+ signs.velocityV0=1;signs.velocityA=1;
+ document.querySelector('[data-sign="velocityV0"]').textContent='+';
+ document.querySelector('[data-sign="velocityA"]').textContent='+';
+ prettyMotion.textContent='';prettyMotion.hidden=true;
+ prettyVelocity.textContent='';prettyVelocity.hidden=true;
+ feedback.textContent='';feedback.className='feedback';currentEquationSource='motion';
+ updateConsistency(null);
+ drawAll(null,null);
+}
+document.querySelectorAll('[data-sign]').forEach(function(b){b.addEventListener('click',function(){const k=b.dataset.sign;signs[k]*=-1;b.textContent=signs[k]<0?'−':'+';refreshEquation(k.indexOf('velocity')===0?'velocity':'motion');});});
+Object.keys(inputs).forEach(function(k){inputs[k].addEventListener('input',function(){refreshEquation('motion');});});
+Object.keys(velocityInputs).forEach(function(k){velocityInputs[k].addEventListener('input',function(){refreshEquation('velocity');});});
+document.getElementById('previous-task').addEventListener('click',function(){if(current>0)selectTask(current-1);});
+document.getElementById('next-task').addEventListener('click',function(){if(current<tasks.length-1)selectTask(current+1);});
+document.getElementById('check-answer').addEventListener('click',function(){
+ if(updateConsistency(currentEquationSource))return;
+ const q=values(),v=velocityValues();
+ if(!q||!v){feedback.textContent='Täida mõlema võrrandi kõik arvulahtrid.';feedback.className='feedback retry';return;}
+ const t=tasks[current];
+ const xOk=Math.abs(q.x0-t.x0)<0.02&&Math.abs(q.v0-t.v0)<0.06&&Math.abs(q.a-t.a)<0.03;
+ const vOk=Math.abs(v.v0-t.v0)<0.06&&Math.abs(v.a-t.a)<0.03;
+ const ok=xOk&&vOk;
+ feedback.textContent=ok?'Mõlemad võrrandid on õiged.':xOk?'Liikumisvõrrand on õige, kuid kiiruse võrrand vajab parandamist.':vOk?'Kiiruse võrrand on õige, kuid liikumisvõrrand vajab parandamist.':'Võrrandid ei vasta veel ülesande andmetele.';
+ feedback.className='feedback '+(ok?'success':'retry');
+});
+function niceStep(raw){if(!(raw>0))return 1;let p=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+function domain(q,vq){
+ let roots=[],events=[0],vertex=null,velocityRoot=null;
+ if(q){
+  if(Math.abs(q.a)>1e-12){
+   vertex=-q.v0/q.a;if(vertex>0)events.push(vertex);
+   const D=q.v0*q.v0-2*q.a*q.x0;
+   if(D>=0){let r1=(-q.v0-Math.sqrt(D))/q.a,r2=(-q.v0+Math.sqrt(D))/q.a;roots.push(r1);if(Math.abs(r2-r1)>1e-8)roots.push(r2);roots.forEach(function(r){if(r>0)events.push(r);});}
+  }else if(Math.abs(q.v0)>1e-12){let r=-q.x0/q.v0;roots.push(r);if(r>0)events.push(r);}
+ }
+ if(vq&&Math.abs(vq.a)>1e-12){velocityRoot=-vq.v0/vq.a;if(velocityRoot>0)events.push(velocityRoot);}
+ let lo=0,hi=Math.max.apply(null,events);
+ if(hi<2)hi=10;else hi+=Math.max((hi-lo)*.16,1);
+ return {lo:lo,hi:hi,roots:roots,vertex:vertex,velocityRoot:velocityRoot};
+}
+function xAt(q,t){return q.x0+q.v0*t+.5*q.a*t*t;}
+function vAt(q,t){return q.v0+q.a*t;}
+function colorFor(q,t){
+ const v=vAt(q,t),a=q.a;
+ if(Math.abs(v)<1e-7)return {name:'Jäi hetkeks seisma ja muutis liikumissuunda',color:'#d18a12'};
+ if(Math.abs(a)<1e-10)return {name:'Liigub ühtlaselt',color:'#2563eb'};
+ if(v*a>0)return v>0?{name:'Kiireneb positiivses suunas',color:'#147a57'}:{name:'Kiireneb negatiivses suunas',color:'#6d4ab2'};
+ return v>0?{name:'Aeglustub positiivses suunas',color:'#c78613'}:{name:'Aeglustub negatiivses suunas',color:'#bc3f4b'};
+}
+function buildChart(svg,kind,q,dom){
+ const W=800,H=300,L=76,R=778,T=20,B=246;
+ const fun=kind==='x'?function(t){return xAt(q,t);}:function(t){return vAt(q,t);};
+ let special=kind==='x'?[{t:0,y:q.x0,label:'Algkoordinaat x₀',key:'y0'}].concat(dom.roots.map(function(t,i){return {t:t,y:0,label:'x(t) = 0',key:'root'+i};})).concat(dom.vertex===null?[]:[{t:dom.vertex,y:xAt(q,dom.vertex),label:'Parabooli tipp (maksimum või miinimum)',key:'vertex'}]): [{t:0,y:q.v0,label:'Algkiirus v₀',key:'y0'}].concat(dom.velocityRoot===null?[]:[{t:dom.velocityRoot,y:0,label:'v = 0 · suunamuutus',key:'vertex'}]);
+ let ys=[0,fun(dom.lo),fun(dom.hi)];special.forEach(function(p){if(p.t>=dom.lo-1e-8&&p.t<=dom.hi+1e-8)ys.push(p.y);});
+ if(kind==='x'&&dom.vertex!==null&&dom.vertex>=dom.lo&&dom.vertex<=dom.hi)ys.push(fun(dom.vertex));
+ let ymin=Math.min.apply(null,ys),ymax=Math.max.apply(null,ys);if(ymax-ymin<1e-8){ymin-=1;ymax+=1;}
+ let pad=(ymax-ymin)*.13;ymin-=pad;ymax+=pad;
+ const xstep=niceStep((dom.hi-dom.lo)/6),ystep=niceStep((ymax-ymin)/5);
+ const sx=function(t){return L+(t-dom.lo)/(dom.hi-dom.lo)*(R-L);};
+ const sy=function(y){return B-(y-ymin)/(ymax-ymin)*(B-T);};
+ const xaxis=dom.lo<=0&&dom.hi>=0?sy(0):B,yaxis=0>=dom.lo&&0<=dom.hi?sx(0):L;
+ let parts=[];
+ function add(tag,attrs,text){let el=document.createElementNS(NS,tag);Object.keys(attrs||{}).forEach(function(k){el.setAttribute(k,attrs[k]);});if(text!==undefined)el.textContent=text;svg.appendChild(el);return el;}
+ svg.replaceChildren();
+ for(let t=Math.ceil(dom.lo/xstep)*xstep;t<=dom.hi+1e-7;t+=xstep){let X=sx(t);add('line',{x1:X,y1:T,x2:X,y2:B,class:'grid-line'});add('text',{x:X,y:B+20,'text-anchor':'middle',class:'tick-label'},fmt(t,2));}
+ for(let y=Math.ceil(ymin/ystep)*ystep;y<=ymax+1e-7;y+=ystep){let Y=sy(y);add('line',{x1:L,y1:Y,x2:R,y2:Y,class:'grid-line'});add('text',{x:L-9,y:Y+4,'text-anchor':'end',class:'tick-label'},fmt(y,2));}
+ add('line',{x1:L,y1:xaxis,x2:R,y2:xaxis,class:'axis'});add('line',{x1:yaxis,y1:T,x2:yaxis,y2:B,class:'axis'});
+ add('text',{x:R-2,y:H-9,'text-anchor':'end',class:'axis-label'},'t (s)');
+ add('text',{x:17,y:T+7,class:'axis-label'},kind==='x'?'x (m)':'v (m/s)');
+ const turnTime=kind==='x'?dom.vertex:dom.velocityRoot;const boundaries=[dom.lo];if(turnTime!==null&&turnTime>dom.lo&&turnTime<dom.hi)boundaries.push(turnTime);boundaries.push(dom.hi);
+ boundaries.forEach(function(t,i){if(i===boundaries.length-1)return;let mid=(t+boundaries[i+1])/2,c=colorFor(q,mid);add('rect',{x:sx(t),y:T,width:Math.max(1,sx(boundaries[i+1])-sx(t)),height:B-T,fill:c.color,class:'region-band','data-region':c.name});});
+ let segments=boundaries;
+ for(let i=0;i<segments.length-1;i++){
+  let start=segments[i],end=segments[i+1],d='';
+  for(let j=0;j<=90;j++){let t=start+(end-start)*j/90,cmd=j===0?'M':'L';d+=cmd+sx(t).toFixed(2)+','+sy(fun(t)).toFixed(2)+' ';}
+  const c=colorFor(q,(start+end)/2);add('path',{d:d,class:'curve'+(kind==='v'?' velocity-curve':''),stroke:c.color,'data-region':c.name});
+ }
+ let vh=add('line',{x1:L,y1:T,x2:L,y2:B,class:'crosshair',visibility:'hidden'});
+ let dot=add('circle',{cx:L,cy:B,r:5,class:'cursor-dot',visibility:'hidden'});
+ let labelBoxes=[];
+ special.forEach(function(p,i){
+  if(p.t<dom.lo||p.t>dom.hi)return;
+  let cx=sx(p.t),cy=sy(p.y);let c=add('circle',{cx:cx,cy:cy,r:6,class:'event-dot','data-special':p.key,'aria-label':p.label+' ('+fmt(p.t,2)+' s; '+fmt(p.y,2)+')'});
+  let txt=add('text',{x:cx+8,y:cy-10,class:'event-label','data-label':p.key,visibility:'hidden'},p.label+' ('+fmt(p.t,2)+' s; '+fmt(p.y,2)+')');
+  labelBoxes.push({key:p.key,circle:c,text:txt,x:cx,y:cy,t:p.t});
+ });
+ const status=document.getElementById(kind==='x'?'position-status':'velocity-status');
+ const chart={svg:svg,sx:sx,sy:sy,fun:fun,model:q,dom:dom,L:L,R:R,T:T,B:B,cross:vh,dot:dot,events:labelBoxes,status:status,kind:kind};
+ svg.addEventListener('pointermove',function(e){
+  const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const ctm=svg.getScreenCTM();if(!ctm)return;const loc=p.matrixTransform(ctm.inverse());
+  let tt=dom.lo+(loc.x-L)/(R-L)*(dom.hi-dom.lo);tt=Math.max(dom.lo,Math.min(dom.hi,tt));cursorTime=tt;
+  let yy=fun(tt);charts.forEach(function(ch){ch.cross.setAttribute('x1',ch.sx(tt));ch.cross.setAttribute('x2',ch.sx(tt));ch.cross.setAttribute('visibility','visible');ch.dot.setAttribute('cx',ch.sx(tt));ch.dot.setAttribute('cy',ch.sy(ch.fun(tt)));ch.dot.setAttribute('visibility','visible');});
+  charts.forEach(function(ch){const region=colorFor(ch.model,tt);ch.svg.querySelectorAll('[data-region]').forEach(function(part){part.classList.toggle('active',part.getAttribute('data-region')===region.name);});ch.status.textContent=(ch.kind==='x'?'t = '+fmt(tt,2)+' s · ':'')+region.name;});
+  hoveredSpecial=null;let nearest=null;
+  chart.events.forEach(function(ev){let dist=Math.hypot(loc.x-ev.x,loc.y-ev.y);ev.circle.classList.toggle('active',dist<17);ev.text.setAttribute('visibility',dist<23?'visible':'hidden');if(dist<23&&(!nearest||dist<nearest.dist))nearest={key:ev.key,dist:dist,text:ev.text.textContent};});
+  if(nearest){hoveredSpecial=nearest.key;status.textContent=nearest.text;}
+ });
+ svg.addEventListener('pointerleave',function(){cursorTime=null;charts.forEach(function(ch){ch.cross.setAttribute('visibility','hidden');ch.dot.setAttribute('visibility','hidden');ch.events.forEach(function(ev){ev.circle.classList.remove('active');ev.text.setAttribute('visibility','hidden');});ch.status.textContent='';});});
+ charts.push(chart);
+}
+function drawAll(q,vq){
+ charts.length=0;
+ let d=domain(q,vq);
+ function empty(svg,text){svg.replaceChildren();let t=document.createElementNS(NS,'text');t.setAttribute('x','400');t.setAttribute('y','150');t.setAttribute('text-anchor','middle');t.setAttribute('fill','#708096');t.setAttribute('font-size','15');t.textContent=text;svg.appendChild(t);}
+ if(q)buildChart(positionPlot,'x',q,d);else empty(positionPlot,'Liikumisvõrrandit pole veel sisestatud.');
+ if(vq)buildChart(velocityPlot,'v',vq,d);else empty(velocityPlot,'Kiiruse võrrandit pole veel sisestatud.');
+}
+const sim={
+ length:10,g:9.8,baseX:105,baseY:330,pixelLength:820,theta:0,a:1.5,x0:2,v0:.8,t:0,duration:0,running:false,startedAt:0,raf:0,chartX:null,chartV:null,hoverTime:null,mode:'normal',segments:[],impacts:[],turns:[],firstImpactSpeed:0
+};
+const simX=document.getElementById('sim-x0'),simV=document.getElementById('sim-v0'),simA=document.getElementById('sim-a');
+const simStage=document.getElementById('sim-stage'),simCart=document.getElementById('sim-cart'),simSupport=document.getElementById('sim-support'),simSpring=document.getElementById('sim-spring');
+const simXPlot=document.getElementById('sim-x-plot'),simVPlot=document.getElementById('sim-v-plot');
+function simFmt(n,d){return fmt(n,d===undefined?1:d);}
+function simRead(){
+ sim.x0=Number(simX.value);let signedSlope=Number(simA.value);sim.a=Math.abs(signedSlope);sim.theta=Math.asin(Math.max(-.95,Math.min(.95,signedSlope/sim.g)));
+ let uphillStart=sim.theta<0?sim.length-sim.x0:sim.x0,room=Math.max(.15,sim.length-uphillStart-.45),limit=Math.sqrt(2*sim.a*room)*.97;
+ simV.max=String(limit);if(Number(simV.value)>limit)simV.value=String(limit);sim.v0=Number(simV.value);
+ document.getElementById('sim-x0-value').textContent=simFmt(sim.x0)+' m';
+ document.getElementById('sim-v0-value').textContent=simFmt(sim.v0)+' m/s';
+ document.getElementById('sim-v0-limit').textContent='Suurim võimalik siin: '+simFmt(limit)+' m/s; vanker jääb ülemisest äärest allapoole.';
+ document.getElementById('sim-a-value').textContent=(signedSlope>0?'+':'')+simFmt(signedSlope)+' m/s²';
+ document.getElementById('sim-angle-value').textContent='Kalde nurk: '+(sim.theta>0?'+':'')+simFmt(sim.theta*180/Math.PI)+'° · g = 9,8 m/s²';
+ buildTrajectory();
+}
+function simQ0(){return sim.theta<0?sim.length-sim.x0:sim.x0;}
+function simLowerCoordinate(){return sim.theta<0?sim.length:0;}
+function simXFromQ(q){return sim.theta<0?sim.length-q:q;}
+function simVFromQ(v){return sim.theta<0?-v:v;}
+function buildTrajectory(){
+ sim.segments=[];sim.impacts=[];sim.turns=[];sim.firstImpactSpeed=0;
+ if(sim.a===0){sim.duration=0;return;}
+ const firstTime=(sim.v0+Math.sqrt(sim.v0*sim.v0+2*sim.a*simQ0()))/sim.a;
+ const firstSpeed=Math.sqrt(sim.v0*sim.v0+2*sim.a*simQ0());sim.firstImpactSpeed=firstSpeed;
+ sim.segments.push({t0:0,t1:firstTime,q0:simQ0(),v0:sim.v0});
+ sim.duration=firstTime;
+ if(sim.v0>0)sim.turns.push({t:sim.v0/sim.a,q:simQ0()+sim.v0*sim.v0/(2*sim.a)});
+ if(sim.mode!=='bounce')return;
+ let time=firstTime,speed=firstSpeed;
+ sim.impacts.push({index:1,t:time,speedBefore:speed,speedAfter:speed/2});
+ for(let bounce=1;bounce<=2;bounce++){
+  const rebound=speed/2,arcTime=2*rebound/sim.a;
+  const segment={t0:time,t1:time+arcTime,q0:0,v0:rebound};sim.segments.push(segment);
+  sim.turns.push({t:time+rebound/sim.a,q:rebound*rebound/(2*sim.a)});
+  time+=arcTime;speed=rebound;
+  sim.impacts.push({index:bounce+1,t:time,speedBefore:speed,speedAfter:bounce===2?0:speed/2});
+ }
+ sim.duration=time;
+}
+function simQAt(t){
+ if(!sim.segments.length)return simQ0();
+ if(sim.mode==='bounce'&&t>=sim.duration)return 0;
+ let seg=sim.segments[0];for(let i=1;i<sim.segments.length&&t>=sim.segments[i].t0;i++)seg=sim.segments[i];
+ let dt=Math.max(0,Math.min(seg.t1-seg.t0,t-seg.t0));return seg.q0+seg.v0*dt-.5*sim.a*dt*dt;
+}
+function simQVelocityAt(t){
+ if(!sim.segments.length)return 0;
+ if(sim.mode==='bounce'&&t>=sim.duration)return 0;
+ let seg=sim.segments[0];for(let i=1;i<sim.segments.length&&t>=sim.segments[i].t0;i++)seg=sim.segments[i];
+ let dt=Math.max(0,Math.min(seg.t1-seg.t0,t-seg.t0));return seg.v0-sim.a*dt;
+}
+function planePoint(distance){let angle=Math.abs(sim.theta),rise=sim.theta<0?(sim.pixelLength-distance)*Math.sin(angle):distance*Math.sin(angle);return {x:sim.baseX+distance,y:sim.baseY-rise};}
+function cartAt(time){return planePoint(sim.pixelLength*simXAt(time)/sim.length);}
+function updateSimEquation(){
+ let index=0,segment=sim.segments[0]||null,stoppedAfterBounce=sim.mode==='bounce'&&sim.duration>0&&sim.t>=sim.duration;
+ if(stoppedAfterBounce){segment=null;}
+ else for(let i=1;i<sim.segments.length&&sim.t>=sim.segments[i].t0;i++){index=i;segment=sim.segments[i];}
+ let xStart=segment?simXFromQ(segment.q0):stoppedAfterBounce?simLowerCoordinate():sim.x0,vStart=segment?simVFromQ(segment.v0):0,aX=segment?simVFromQ(-sim.a):0,terms=[];
+ if(Math.abs(xStart)>1e-9)terms.push({value:xStart,text:simFmt(Math.abs(xStart),2)});
+ function addTerm(value,suffix){if(Math.abs(value)<1e-9)return;let coefficient=Math.abs(Math.abs(value)-1)<1e-9?'':simFmt(Math.abs(value),2);terms.push({value:value,text:coefficient+suffix});}
+ addTerm(vStart,'t');addTerm(aX/2,'t²');
+ let equation='x(t) = ';
+ if(!terms.length)equation+='0';
+ else terms.forEach(function(term,i){equation+=(i===0?(term.value<0?'−':''):(term.value<0?' − ':' + '))+term.text;});
+ const output=document.getElementById('sim-motion-equation'),note=document.getElementById('sim-equation-note');
+ if(output.textContent!==equation)output.textContent=equation;
+ let noteText=stoppedAfterBounce?'x meetrites, vanker on pärast kolmandat põrget paigal':sim.a===0?'x meetrites, rõhtsal kaldpinnal vanker paigal':index===0?'x meetrites, t sekundites alates liikumise algusest':'x meetrites, t sekundites pärast '+index+'. põrget';
+ if(note.textContent!==noteText)note.textContent=noteText;
+}
+function renderSimStage(){
+ let angle=Math.abs(sim.theta),c=Math.cos(angle),end=planePoint(sim.pixelLength),start=planePoint(0);
+ ['sim-plane','sim-plane-shadow'].forEach(function(id){let el=document.getElementById(id);el.setAttribute('x1',start.x);el.setAttribute('y1',start.y);el.setAttribute('x2',end.x);el.setAttribute('y2',end.y);});
+ let ticks=document.getElementById('sim-coordinate-ticks');ticks.replaceChildren();
+ for(let m=0;m<10;m+=2){let p=planePoint(sim.pixelLength*m/10),nx=Math.sin(sim.theta),ny=c;let line=document.createElementNS(NS,'line');line.setAttribute('x1',p.x);line.setAttribute('y1',p.y);line.setAttribute('x2',p.x+nx*13);line.setAttribute('y2',p.y+ny*13);line.setAttribute('class','sim-coordinate');ticks.appendChild(line);let label=document.createElementNS(NS,'text');label.setAttribute('x',p.x+nx*24);label.setAttribute('y',p.y+ny*24+4);label.setAttribute('text-anchor','middle');label.setAttribute('class','sim-coordinate-label');label.textContent=String(m);ticks.appendChild(label);}
+ let origin=document.getElementById('sim-origin-label');origin.setAttribute('x',start.x-3);origin.setAttribute('y',start.y+50);
+ let top=document.getElementById('sim-top-label');top.setAttribute('x',end.x-18);top.setAttribute('y',end.y+28);
+ let thetaLabel=document.getElementById('sim-angle-label');thetaLabel.setAttribute('x',start.x+(sim.theta<0?-65:65));thetaLabel.setAttribute('y',start.y-22);thetaLabel.setAttribute('text-anchor',sim.theta<0?'end':'start');thetaLabel.textContent='θ = '+(sim.theta>0?'+':'')+simFmt(sim.theta*180/Math.PI)+'°';
+ let p=planePoint(sim.pixelLength*sim.x0/sim.length),cartPosition=sim.running||sim.t>0?cartAt(sim.t):p,deg=-sim.theta*180/Math.PI;
+ simCart.setAttribute('transform','translate('+cartPosition.x+' '+cartPosition.y+') rotate('+deg+')');updateSimEquation();
+ simSupport.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+deg+')');
+ let coord=document.getElementById('sim-cart-coordinate');coord.setAttribute('x',cartPosition.x+Math.sin(sim.theta)*48);coord.setAttribute('y',cartPosition.y+Math.cos(sim.theta)*48+6);coord.setAttribute('text-anchor','middle');coord.textContent=(sim.running?'x = ':'x₀ = ')+simFmt(simXAt(sim.t))+' m';
+ if(!simSupport.childElementCount){
+  let block=document.createElementNS(NS,'g');block.setAttribute('id','sim-block-group');block.innerHTML='<g id="sim-block-offset" transform="translate(-57 0)"><rect class="sim-block" x="-17" y="-34" width="34" height="34" rx="3"/><text class="sim-block-label" x="0" y="-20" text-anchor="middle">tugi</text><g id="sim-release-control" class="release-control" role="button" tabindex="0" aria-label="Vajuta punast nuppu, et vedru vabastada"><circle class="release-button" cx="0" cy="-48" r="10"/><text x="0" y="-44" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" pointer-events="none">!</text></g></g>';
+  simSupport.appendChild(block);
+  const button=document.getElementById('sim-release-control');button.addEventListener('click',startSim);button.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();startSim();}});
+ }
+ document.getElementById('sim-block-offset').setAttribute('transform','translate('+(sim.theta<0?57:-57)+' 0)');
+ simSupport.style.opacity=sim.running&&sim.t>0?'0':'1';
+ simSupport.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+deg+')'+(sim.running&&sim.t>0?' translate(0 35)':''));
+ simSpring.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+deg+') scale('+(sim.theta<0?-1:1)+' 1)');
+ let springVisible=sim.v0>0&&sim.running&&sim.t<Math.min(.1,sim.duration*.15);simSpring.setAttribute('visibility',springVisible?'visible':'hidden');
+ let springD='M -48,-15 l4,-7 l4,14 l4,-14 l4,14 l4,-14 l4,14 l4,-7';document.getElementById('sim-spring-path').setAttribute('d',springD);
+}
+function simXAt(t){return simXFromQ(simQAt(t));}
+function simVAt(t){return simVFromQ(simQVelocityAt(t));}
+function drawSimChart(svg,kind){
+ const H=235,L=56,R=486,T=14,B=192,xmax=Math.max(.1,sim.duration);
+ let ymin,ymax,fun;
+ if(kind==='x'){
+  let coords=[sim.x0];if(sim.a>0)coords.push(simXFromQ(simQ0()+sim.v0*sim.v0/(2*sim.a)));if(sim.duration>0)coords.push(simLowerCoordinate());
+  let low=Math.min.apply(null,coords),high=Math.max.apply(null,coords),pad=Math.max(.1,(high-low)*.08);ymin=Math.max(0,low-pad);ymax=Math.min(sim.length,high+pad);if(ymax-ymin<.2){ymin=Math.max(0,ymin-.1);ymax=Math.min(sim.length,ymax+.1);}fun=simXAt;
+ }else{
+  let velocities=[];sim.segments.forEach(function(seg){velocities.push(simVFromQ(seg.v0),simVFromQ(seg.v0-sim.a*(seg.t1-seg.t0)));});velocities.push(0);let low=Math.min.apply(null,velocities),high=Math.max.apply(null,velocities),pad=Math.max(.1,(high-low)*.12);ymin=low-pad;ymax=high+pad;fun=simVAt;
+ }
+ if(ymax-ymin<.1){ymin-=.1;ymax+=.1;}
+ const sx=t=>L+t/xmax*(R-L),sy=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
+ svg.replaceChildren();
+ function add(tag,attrs,text){let el=document.createElementNS(NS,tag);Object.keys(attrs||{}).forEach(k=>el.setAttribute(k,attrs[k]));if(text!==undefined)el.textContent=text;svg.appendChild(el);return el;}
+ let xs=xmax/5,ys=(ymax-ymin)/5,xDigits=Math.max(1,Math.min(4,Math.ceil(-Math.log10(xs)-1e-9))),yDigits=Math.max(1,Math.min(4,Math.ceil(-Math.log10(ys)-1e-9)));
+ for(let i=0;i<=5;i++){let t=xmax*i/5,X=sx(t);add('line',{x1:X,y1:T,x2:X,y2:B,class:'sim-grid'});add('text',{x:X,y:B+17,'text-anchor':'middle',class:'sim-tick-label'},simFmt(t,xDigits));}
+ for(let i=0;i<=5;i++){let y=ymin+(ymax-ymin)*i/5,Y=sy(y);add('line',{x1:L,y1:Y,x2:R,y2:Y,class:'sim-grid'});add('text',{x:L-7,y:Y+4,'text-anchor':'end',class:'sim-tick-label'},simFmt(y,yDigits));}
+ let zeroY=0>=ymin&&0<=ymax?sy(0):B;add('line',{x1:L,y1:zeroY,x2:R,y2:zeroY,class:'sim-axis'});add('line',{x1:L,y1:T,x2:L,y2:B,class:'sim-axis'});
+ add('text',{x:R-2,y:H-3,'text-anchor':'end',class:'sim-axis-label'},'t (s)');add('text',{x:12,y:T+10,class:'sim-axis-label'},kind==='x'?'x (m)':'v (m/s)');
+ if(sim.segments.length){sim.segments.forEach(function(seg){let d='',steps=Math.max(2,Math.ceil(120*(seg.t1-seg.t0)/Math.max(sim.duration,.001)));for(let j=0;j<=steps;j++){let dt=(seg.t1-seg.t0)*j/steps,t=seg.t0+dt,q=seg.q0+seg.v0*dt-.5*sim.a*dt*dt,vq=seg.v0-sim.a*dt,y=kind==='x'?simXFromQ(q):simVFromQ(vq);d+=(j?'L':'M')+sx(t).toFixed(2)+','+sy(y).toFixed(2)+' ';}add('path',{d:d,class:'sim-curve'});});}
+ else {let y=kind==='x'?sim.x0:0;add('path',{d:'M'+sx(0)+','+sy(y)+' L'+sx(xmax)+','+sy(y),class:'sim-curve'});}
+ if(kind==='v'&&sim.mode==='bounce')sim.impacts.forEach(function(impact){add('line',{x1:sx(impact.t),x2:sx(impact.t),y1:sy(simVFromQ(-impact.speedBefore)),y2:sy(simVFromQ(impact.speedAfter)),class:'sim-collision'});});
+ let events=kind==='x'?[{key:'start',t:0,y:sim.x0,label:'Algkoordinaat x₀'}]:[{key:'start',t:0,y:simVAt(0),label:'Algkiirus v₀'}];
+ sim.turns.forEach(function(turn,i){events.push(kind==='x'?{key:'turn'+i,t:turn.t,y:simXFromQ(turn.q),label:'Pöördepunkt'}:{key:'turn'+i,t:turn.t,y:0,label:'Peatumine ja suunamuutus'});});
+ if(sim.mode==='bounce')sim.impacts.forEach(function(impact){events.push(kind==='x'?{key:'impact'+impact.index,t:impact.t,y:simLowerCoordinate(),label:impact.index===3?'3. põrge · peatus':impact.index+'. põrge'}:{key:'impact'+impact.index,t:impact.t,y:simVFromQ(impact.speedAfter),label:impact.index===3?'3. põrge · peatus':impact.index+'. põrge'});});
+ else if(sim.duration>0)events.push(kind==='x'?{key:'return',t:sim.duration,y:simLowerCoordinate(),label:'Kaldtee alumine ots'}:{key:'return',t:sim.duration,y:simVAt(sim.duration),label:'Kaldtee alumine ots'});
+ let eRefs=[];events.forEach(function(ev){let cx=sx(ev.t),cy=sy(ev.y);let circ=add('circle',{cx:cx,cy:cy,r:5,class:'sim-event','data-key':ev.key,'aria-label':ev.label+', aeg '+simFmt(ev.t,2)+' sekundit, väärtus '+simFmt(ev.y,2)});let label=add('text',{x:cx+6,y:cy-8,class:'sim-event-label','data-label':ev.key,visibility:'hidden'},ev.label+' ('+simFmt(ev.t,2)+' s; '+simFmt(ev.y,2)+')');eRefs.push({key:ev.key,circle:circ,label:label,x:cx,y:cy});});
+ let cross=add('line',{x1:L,y1:T,x2:L,y2:B,class:'sim-crosshair',visibility:'hidden'});let marker=add('circle',{cx:L,cy:B,r:6,class:'sim-marker'});
+ let chart={svg:svg,kind:kind,sx:sx,sy:sy,fun:fun,L:L,R:R,T:T,B:B,cross:cross,marker:marker,events:eRefs,status:document.getElementById(kind==='x'?'sim-x-status':'sim-v-status'),xmax:xmax};
+ svg.onpointermove=function(e){let pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;let ctm=svg.getScreenCTM();if(!ctm)return;let loc=pt.matrixTransform(ctm.inverse());let time=Math.max(0,Math.min(chart.xmax,(loc.x-L)/(R-L)*chart.xmax));sim.hoverTime=time;updateSimHover();let closest=null;chart.events.forEach(function(ev){let dist=Math.hypot(loc.x-ev.x,loc.y-ev.y);ev.circle.classList.toggle('active',dist<16);ev.label.setAttribute('visibility',dist<22?'visible':'hidden');if(dist<22&&(!closest||dist<closest.d))closest={d:dist,text:ev.label.textContent};});if(closest)chart.status.textContent=closest.text;};
+ svg.onpointerleave=function(){sim.hoverTime=null;chart.events.forEach(ev=>{ev.circle.classList.remove('active');ev.label.setAttribute('visibility','hidden');});updateSimHover();};
+ if(kind==='x')sim.chartX=chart;else sim.chartV=chart;updateSimMarkers();
+}
+function updateSimMarkers(){
+ [sim.chartX,sim.chartV].forEach(function(ch){if(!ch)return;ch.marker.setAttribute('cx',ch.sx(sim.t));ch.marker.setAttribute('cy',ch.sy(ch.fun(sim.t)));});
+}
+function updateSimHover(){
+ let time=sim.hoverTime;
+ [sim.chartX,sim.chartV].forEach(function(ch){if(!ch)return;if(time===null){ch.cross.setAttribute('visibility','hidden');if(!sim.running)ch.status.textContent=ch.kind==='x'?'x(t) meetrites, t sekundites':'v(t) meetrites sekundis, t sekundites';return;}ch.cross.setAttribute('x1',ch.sx(time));ch.cross.setAttribute('x2',ch.sx(time));ch.cross.setAttribute('visibility','visible');ch.status.textContent='t = '+simFmt(time,2)+' s · '+(ch.kind==='x'?'x = '+simFmt(simXAt(time),2)+' m':'v = '+simFmt(simVAt(time),2)+' m/s');});
+}
+function drawSimPlots(){drawSimChart(simXPlot,'x');drawSimChart(simVPlot,'v');}
+function resetSim(){
+ sim.running=false;sim.t=0;if(sim.raf)cancelAnimationFrame(sim.raf);sim.raf=0;
+ document.getElementById('sim-state').textContent='Vanker ootab vedru vabastamist.';renderSimStage();updateSimMarkers();
+}
+function startSim(){
+ if(sim.running)return;resetSim();if(sim.a===0){document.getElementById('sim-state').textContent='Kaldpind on rõhtne: vankrit ei kiirenda raskusjõud.';return;}sim.running=true;sim.startedAt=performance.now();document.getElementById('sim-state').textContent=sim.v0===0?'Vedru ei vabane. Vanker hakkab raskuskiirenduse mõjul kohe alla veerema.':sim.mode==='bounce'?'Vedru lükkab vankri üles; kaldtee alumises otsas põrkab see kolm korda.':'Vedru lükkab vankri üles; graafikupunktid liiguvad koos vankriga.';renderSimStage();
+ function frame(now){sim.t=Math.min(sim.duration,Math.max(0,(now-sim.startedAt)/1000));
+  renderSimStage();updateSimMarkers();
+  if(sim.t>=sim.duration-1e-6){sim.t=sim.duration;sim.running=false;renderSimStage();updateSimMarkers();document.getElementById('sim-state').textContent=sim.mode==='bounce'?'Pärast kolmandat põrget jäi vanker kaldtee alumises otsas seisma.':'Vanker jõudis kaldtee alumisse otsa. Katse on lõppenud.';return;}
+  sim.raf=requestAnimationFrame(frame);
+ }
+ sim.raf=requestAnimationFrame(frame);
+}
+function updateSimSettings(){resetSim();simRead();renderSimStage();drawSimPlots();}
+simX.addEventListener('input',updateSimSettings);simA.addEventListener('input',updateSimSettings);simV.addEventListener('input',updateSimSettings);
+document.querySelectorAll('.sim-mode-btn').forEach(function(button){button.addEventListener('click',function(){sim.mode=button.dataset.mode;document.querySelectorAll('.sim-mode-btn').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});updateSimSettings();});});
+document.getElementById('sim-reset').addEventListener('click',resetSim);
+simRead();renderSimStage();drawSimPlots();
+selectTask(0);
+})();
+</script>
+</body>
+</html>
